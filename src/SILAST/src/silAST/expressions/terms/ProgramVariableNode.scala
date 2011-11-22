@@ -1,11 +1,15 @@
 package silAST.expressions.terms
-import symbols.ProgramVariable
 import silAST.AtomicNode
-import source.SourceLocation
+import silAST.symbols.ProgramVariable
+import silAST.source.SourceLocation
+import silAST.expressions.ProgramTermNode
 
-class ProgramVariableNode(sl : SourceLocation, val variable : ProgramVariable ) 
-	extends ExpressionNode(sl) 
-	with AtomicNode
+class ProgramVariableNode(
+		sl : SourceLocation, 
+		val variable : ProgramVariable 
+	) 
+	extends ProgramTermNode(sl) 
+	with AtomicNode[ProgramVariableNode]
 {
 	assert(variable!=null);
 	

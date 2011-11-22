@@ -1,18 +1,19 @@
 package silAST.expressions.terms
 
 import scala.collection.Seq
-import symbols.FieldId
-import source.SourceLocation
+import silAST.source.SourceLocation
+import silAST.symbols.Field
+import silAST.expressions.TermNode
 
-class DereferenceExpressionNode(
+class DereferenceTermNode[+T <: TermNode[T]](
     sl : SourceLocation, 
-    val location : ExpressionNode, 
-    val field : FieldId) 
+    val location : T, 
+    val field : Field) 
   extends ExpressionNode(sl) 
 {
 
   override def toString(): String = { return location.toString() + "." + field.name }
 
-  override def subNodes(): Seq[ExpressionNode] = { return location :: Nil }
+  override def subNodes(): Seq[T] = { return location :: Nil }
 
 }
