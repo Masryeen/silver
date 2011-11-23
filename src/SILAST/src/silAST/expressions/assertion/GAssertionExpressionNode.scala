@@ -3,10 +3,10 @@ package silAST.expressions.assertion
 import silAST.ASTNode
 import scala.collection.Seq
 import silAST.source.SourceLocation
-import silAST.expressions.GExpressionNode
-import silAST.expressions.logical.terms.LogicalTermNode
-import silAST.expressions.logical.terms.GLogicalTermNode
+import silAST.expressions.GExpression
+import silAST.expressions.logical.terms.LogicalTerm
+import silAST.expressions.logical.terms.GLogicalTerm
 
-abstract class GAssertionExpressionNode[+T <:GLogicalTermNode[T]](sl : SourceLocation) extends GExpressionNode[T](sl) {
-  def subExpressions : Seq[GAssertionExpressionNode[T]] 
+abstract class GAssertionExpression[+T <:GLogicalTerm[T]](sl : SourceLocation) extends GExpression[T](sl) {
+  def subExpressions : Seq[GAssertionExpression[T]] 
 }
