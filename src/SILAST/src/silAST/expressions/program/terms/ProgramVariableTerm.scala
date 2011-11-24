@@ -1,11 +1,10 @@
-package silAST.expressions.programs.terms
+package silAST.expressions.program.terms
 import silAST.AtomicNode
 import silAST.symbols.ProgramVariable
 import silAST.source.SourceLocation
-import silAST.expressions.program.terms.GProgramTerm
 import silAST.ASTNode
-import silAST.expressions.assertion.terms.GTerm
-import silAST.expressions.assertion.terms.GAtomicTerm
+import silAST.expressions.terms.GTerm
+import silAST.expressions.terms.GAtomicTerm
 
 class ProgramVariableTerm(
 		sl : SourceLocation, 
