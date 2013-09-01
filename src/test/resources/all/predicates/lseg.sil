@@ -1,3 +1,6 @@
+/*
+ * ATTENTION: Please keep this file in sync with lseg_silicon.sil!
+ */
 
 var next: Ref
 var value: Int
@@ -16,7 +19,7 @@ function get(this: Ref, i: Int, end: Ref): Int
 
 function length(this: Ref, end: Ref): Int
     requires acc(this.lseg(end), write)
-    ensures length(this, end) > 0
+    ensures result > 0
 {
     unfolding acc(this.lseg(end), write) in (this.next == end ? 1 : 1 + length(this.next, end))
 }
@@ -48,13 +51,16 @@ method initUnitCycle(this: Ref, val: Int)
 
 method addAtEnd(this: Ref, end: Ref, val: Int)
     requires acc(this.lseg(end), write)
-    ensures acc(this.lseg(end), write)
-    ensures length(this, end) == (old(length(this, end)) + 1)
-    ensures (forall i: Int :: (0 <= i && i < old(length(this, end))) ==> (get(this, i, end) == old(get(this, i, end))))
-    ensures get(this, length(this, end) - 1, end) == val
+    ensures acc(this.lseg(end), write) /* POST1 */
+    //:: UnexpectedError(postcondition.violated:assertion.false, /silicon/issue/41/)
+    ensures length(this, end) == (old(length(this, end)) + 1) /* POST2 */
+    ensures (forall i: Int :: (0 <= i && i < old(length(this, end))) ==> (get(this, i, end) == old(get(this, i, end)))) /* POST3 */
+    ensures get(this, length(this, end) - 1, end) == val /* POST4 */
 {
     var n: Ref
+
     unfold acc(this.lseg(end), write)
+
     if (this.next == end) {
         n := new()
         n.next := end
@@ -64,6 +70,7 @@ method addAtEnd(this: Ref, end: Ref, val: Int)
     } else {
         addAtEnd(this.next, end, val)
     }
+
     fold acc(this.lseg(end), write)
 }
 
