@@ -6,5 +6,7 @@ function t(r: Int) : Bool
     }
     
 method m() 
+    //:: ExpectedOutput(application.precondition:assertion.false)
+    //:: UnexpectedOutput(postcondition.violated:assertion.false, /Carbon/issue/173/)
     ensures t(0)
 {}
