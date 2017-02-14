@@ -20,8 +20,19 @@ import scala.language.implicitConversions
 
 class RewriterTests extends FunSuite with Matchers {
 
-  test("TestingStuff") {
+  test("DummytestToWasteSetupTime") {
+    val filePrefix = "transformations\\ImplicationsToDisjunction\\"
+    val files = Seq("simple", "nested", "traverseEverything")
+
+    // Create new strategy. Parameter is the partial function that is applied on all nodes
+    val strat = ViperStrategy.Slim({
+      case Implies(left, right) => Or(Not(left)(), right)()
+    })
+
+    val frontend = new DummyFrontend
+    files foreach { name => executeTest(filePrefix, name, strat, frontend) }
   }
+
 
   test("QuantifiedPermissions") {
     val filePrefix = "transformations\\QuantifiedPermissions\\"
@@ -44,7 +55,7 @@ class RewriterTests extends FunSuite with Matchers {
 
   test("DisjunctionToInhaleExhaleTests") {
     val filePrefix = "transformations\\DisjunctionToInhaleExhale\\"
-    val files = Seq("simple"/*, "nested", "functions"*/)
+    val files = Seq("simple", "nested", "functions")
 
     val frontend = new DummyFrontend
     files foreach { fileName: String => {
@@ -71,17 +82,12 @@ class RewriterTests extends FunSuite with Matchers {
         FuncApp(func, vars.map { x => x.localVar })()
       }
 
-      // Regular expression
-      val t = TreeRegexBuilder.context[Node, LocalVarDecl]
-      val strat = t @> (c[QuantifiedExp]( _.variables).** >> r[Or]) |-> { case (o:Or, c) => InhaleExhaleExp(CondExp(NonDet(c), o.left, o.right)(), o)()}
-
-
-      /*val strat = ViperStrategy.Context[Seq[LocalVarDecl]]({
+      val strat = ViperStrategy.Context[Seq[LocalVarDecl]]({
         case (o@Or(l, r), c) =>
           InhaleExhaleExp(CondExp(NonDet(c.c), l, r)(), c.noRec[Or](o))()
       }, Seq.empty, {
         case (q: QuantifiedExp, c) => c ++ q.variables
-      })*/
+      })
 
       frontend.translate(ref) match {
         case (Some(p), _) => targetRef = p
@@ -166,14 +172,11 @@ class RewriterTests extends FunSuite with Matchers {
     val files = Seq("simple", "nested", "traverseEverything")
 
 
-    // Regular expression
-    val t = TreeRegexBuilder.simple[Node]
-    val strat = t @> r[Implies] |-> { case (i:Implies, c) => Or(Not(i.left)(), i.right)()}
 
     // Create new strategy. Parameter is the partial function that is applied on all nodes
-    //val strat = ViperStrategy.Slim({
-    //  case Implies(left, right) => Or(Not(left)(), right)()
-    //})
+    val strat = ViperStrategy.Slim({
+      case Implies(left, right) => Or(Not(left)(), right)()
+    })
 
     val frontend = new DummyFrontend
     files foreach { name => executeTest(filePrefix, name, strat, frontend) }
@@ -350,8 +353,6 @@ class RewriterTests extends FunSuite with Matchers {
     val filePrefix = "transformations\\UnfoldedChildren\\"
     val files = Seq("fourAnd")
 
-    //val t = new TreeRegexBuilder[Node, Node]()
-    //nP[FuncApp](f => f.funcname == "fourAnd" && f.args.contains(FalseLit()())) > r[Exp] // |-> { case (e:Exp, _) => FalseLit()(e.pos, e.info, e.errT) }
 
     val strat: StrategyInterface[Node] = ViperStrategy.Ancestor({
       case (e: Exp, c) => c.parent match {
