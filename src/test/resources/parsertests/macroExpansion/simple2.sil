@@ -13,6 +13,11 @@ define macro2 {
     assert(true)
 }
 
+define macro3 {
+    assert(1 == 1)
+    assert(true)
+}
+
 method main()
 {
     assert(true)
