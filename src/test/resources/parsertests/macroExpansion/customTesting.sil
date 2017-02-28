@@ -1,12 +1,6 @@
-define macro(x) {
-    assert(x > 5)
-}
-
-define 
-
 method main()
 {
+    var x1: Int := 5
     assert(true)
-    macro(1 + 6)
 }
 
