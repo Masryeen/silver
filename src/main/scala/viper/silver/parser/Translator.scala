@@ -44,14 +44,11 @@ case class Translator(program: PProgram) {
         var methods = pmethods map (translate(_))
         var functions = pfunctions map (translate(_))
 
-
-
-        methods = methods ++ DecreasesClause.addMethod(functions, members) //Add Methods needed for proving decreasing functions
-
-        functions = DecreasesClause.rewriteForAll(functions) //Delete Decrease Clause //TODO
+        def findFnc(name: String) = members.get(name).get.asInstanceOf[Function]
+        //Add Methods needed for proving decreasing functions
+        methods = methods ++ DecreasesClause.addMethod(functions, members.get("decreasing").get.asInstanceOf[DomainFunc], members.get("bounded").get.asInstanceOf[DomainFunc], findFnc)
 
         val prog = Program(domain, fields, functions, predicates, methods)(program)
-
         if (Consistency.messages.isEmpty) Some(prog) // all error messages generated during translation should be Consistency messages
         else None
     }
@@ -215,13 +212,6 @@ case class Translator(program: PProgram) {
         sys.error(s"Found unexpected intermediate statement $s (${s.getClass.getName}})")
     }
   }
-
-  /** Takes a `PDecreasesClause` and turns it into an `DecClause`. */
-
-//  private def dec(pdec : PDeclause) : DecClause = {
-//    DecClause(pdec.decs map exp)
-//  }
-
 
   /** Takes a `PExp` and turns it into an `Exp`. */
   private def exp(pexp: PExp): Exp = {
