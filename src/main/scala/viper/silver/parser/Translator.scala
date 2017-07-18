@@ -38,13 +38,22 @@ case class Translator(program: PProgram) {
         (pdomains ++ pfields ++ pfunctions ++ ppredicates ++
             pmethods ++ (pdomains flatMap (_.funcs))) foreach translateMemberSignature
 
-        val domain = pdomains map (translate(_))
+        var domain = pdomains map (translate(_))
         val fields = pfields map (translate(_))
-        val functions = pfunctions map (translate(_))
         val predicates = ppredicates map (translate(_))
-        val methods = pmethods map (translate(_))
-        val prog = Program(domain, fields, functions, predicates, methods)(program)
+        var methods = pmethods map (translate(_))
+        var functions = pfunctions map (translate(_))
 
+        //Add Methods needed for proving decreasing functions
+        //TODO pege, stupid location to do this
+        def findFnc(name: String) = members.get(name).get.asInstanceOf[Function]
+        val structureForTermProofs = DecreasesClause.addMethods(functions, predicates, members.get("decreasing"), members.get("bounded"), members.get("nested"), members.get("Loc"), findFnc)
+        domain ++= structureForTermProofs._1
+        functions ++= structureForTermProofs._2
+        methods ++= structureForTermProofs._3
+
+        val prog = Program(domain, fields, functions, predicates, methods)(program)
+        println(Consistency.messages) //pege
         if (Consistency.messages.isEmpty) Some(prog) // all error messages generated during translation should be Consistency messages
         else None
     }
@@ -108,8 +117,8 @@ case class Translator(program: PProgram) {
     val t = p match {
       case PField(_, typ) =>
         Field(name, ttyp(typ))(pos)
-      case PFunction(_, formalArgs, typ, _, _, _) =>
-        Function(name, formalArgs map liftVarDecl, ttyp(typ), null, null, null)(pos)
+      case PFunction(_, formalArgs, typ, _, _, _, _) =>
+        Function(name, formalArgs map liftVarDecl, ttyp(typ), null, null, null, null)(pos)
       case pdf@ PDomainFunction(_, args, typ, unique) =>
         DomainFunc(name, args map liftVarDecl, ttyp(typ), unique)(pos,NoInfo,pdf.domainName.name)
       case PDomain(_, typVars, funcs, axioms) =>
@@ -205,6 +214,14 @@ case class Translator(program: PProgram) {
         LocalVarAssign(LocalVar(idndef.name)(Wand, pos), exp(wand))(pos)
       case _: PDefine | _: PSkip =>
         sys.error(s"Found unexpected intermediate statement $s (${s.getClass.getName}})")
+    }
+  }
+
+  /** Takes a `PExp` and turns it into an `Exp`. */
+  private def dec(pdec: PDecClause): DecClause = {
+    pdec match {
+      case PDecStar() => DecStar()
+      case PDecTuple(d) => DecTuple(d map exp)
     }
   }
 
@@ -397,12 +414,12 @@ case class Translator(program: PProgram) {
       case PForall(vars, triggers, e) =>
         val ts = triggers map (t => Trigger(t.exp map exp)(t))
         var fa = Forall(vars map liftVarDecl, ts, exp(e))(pos)
-        if (fa.isPure) {
+       if (fa.isPure) {
           fa
         } else {
-          val desugaredForalls = QuantifiedPermissions.desugareSourceSyntax(fa)
-          desugaredForalls.tail.foldLeft(desugaredForalls.head: Exp)((conjuncts, forall) =>
-            And(conjuncts, forall)(fa.pos, fa.info, fa.errT))
+         val desugaredForalls = QuantifiedPermissions.desugareSourceSyntax(fa)
+         desugaredForalls.tail.foldLeft(desugaredForalls.head: Exp)((conjuncts, forall) =>
+           And(conjuncts, forall)(fa.pos, fa.info, fa.errT))
         }
       case f@PForPerm(v, args, e) =>
 
